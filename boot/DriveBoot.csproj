@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>DriveBufferBoot</AssemblyName>
+    <RootNamespace>DriveBufferBoot</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NuGetAudit>false</NuGetAudit>
+    <DebugType>none</DebugType>
+    <Version>0.8.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App"/>
+    <Reference Include="System.ServiceProcess.ServiceController">
+      <HintPath>$(MSBuildSDKsPath)/../runtimes/win/lib/net10.0/System.ServiceProcess.ServiceController.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Compile Include="../check/Plan.cs" Link="Plan.cs" />
+    <EmbeddedResource Include="../check/Probe.ps1" LogicalName="DriveCheck.Probe.ps1"/>
+    <EmbeddedResource Include="../driver/LocalModels.ps1" LogicalName="DriveCheck.LocalModels.ps1"/>
+    <InternalsVisibleTo Include="BootTests"/>
+  </ItemGroup>
+</Project>

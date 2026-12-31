@@ -1,0 +1,160 @@
+<Window x:Class="DriveBuffer.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="盘缓  ·  磁盘监测与缓存测试" Width="1020" Height="798" MinWidth="900" MinHeight="590" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" Foreground="#172C29" Background="#F3F6F5" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Accent" Color="#006F5C"/>
+        <SolidColorBrush x:Key="Muted" Color="#536A64"/>
+        <SolidColorBrush x:Key="Line" Color="#DAE4E0"/>
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/><Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="22,18"/>
+        </Style>
+        <Style x:Key="Title" TargetType="TextBlock"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+        <Style x:Key="Caption" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="13"/></Style>
+        <Style x:Key="Num" TargetType="TextBlock"><Setter Property="FontSize" Value="23"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,2,0,0"/></Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="36"/><Setter Property="Padding" Value="10,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template"><Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton x:Name="Opener" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+                                <Border x:Name="Bg" CornerRadius="6" BorderBrush="#CBD9D4" BorderThickness="1" Background="#FCFDFD">
+                                    <Path Stroke="#46635B" StrokeThickness="1.5" Data="M 0 0 L 5 5 L 10 0" HorizontalAlignment="Right" Margin="0,0,13,0" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+                                    <Trigger Property="IsChecked" Value="True"><Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate></ToggleButton.Template>
+                        </ToggleButton>
+                        <TextBlock Margin="11,0,32,0" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" Text="{Binding SelectedItem,RelativeSource={RelativeSource TemplatedParent}}"/>
+                        <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
+                            <Border MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="250" Padding="3" Background="White" BorderThickness="1" BorderBrush="#CBD9D4" CornerRadius="6">
+                                <ScrollViewer><ItemsPresenter/></ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".65"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value></Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value><Style TargetType="ComboBoxItem"><Setter Property="Padding" Value="10,7"/></Style></Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource Accent}"/><Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Height" Value="40"/><Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border x:Name="Frame" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".84"/></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".7"/></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value=".48"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </Window.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid x:Name="Surface" Background="#F3F6F5">
+            <StackPanel Margin="28,20,28,16">
+                <DockPanel LastChildFill="False" Height="44" Margin="0,0,0,18">
+                    <Image Source="DriveBuffer.ico" Width="36" Height="36" Margin="0,0,10,0"/>
+                    <TextBlock Text="盘缓" FontWeight="Bold" VerticalAlignment="Center" FontSize="24"/>
+                    <Border Width="1" Height="20" Background="#C8D6D2" Margin="18,0"/>
+                    <TextBlock Text="磁盘监测与缓存测试" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                    <Button x:Name="Refresh" DockPanel.Dock="Right" Content="刷新磁盘" Height="34" Background="White" Foreground="#23433C" BorderBrush="{StaticResource Line}" Click="Refresh_Click"/>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="0,0,20,0">
+                        <Ellipse Width="8" Height="8" Fill="#879691" Margin="0,0,8,0"/>
+                        <TextBlock VerticalAlignment="Center" Text="整盘加速未启用" ToolTip="桌面版仅测试独占样本，实验驱动没有随程序安装。" Foreground="{StaticResource Muted}"/>
+                    </StackPanel>
+                </DockPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Panel}">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock Text="机械盘负载" Style="{StaticResource Title}"/>
+                                <TextBlock x:Name="SourceFree" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <ComboBox x:Name="SourceDisk" AutomationProperties.Name="选择机械盘" SelectionChanged="SourceChanged" Margin="0,12,0,12"/>
+                            <DockPanel>
+                                <TextBlock x:Name="Busy" Text="—" FontSize="32" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                                <TextBlock Style="{StaticResource Caption}" Text="活动时间" Margin="10,15,0,0"/>
+                                <TextBlock x:Name="Health" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" Text="等待采样"/>
+                            </DockPanel>
+                            <Grid Height="98" Margin="0,8,0,4">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="43"/></Grid.ColumnDefinitions>
+                                <Grid Margin="0,6,0,6">
+                                    <Border BorderThickness="0,1,0,1" BorderBrush="{StaticResource Line}"/>
+                                    <Border Height="1" VerticalAlignment="Center" Background="{StaticResource Line}"/>
+                                    <Canvas x:Name="Plot" ClipToBounds="True" SizeChanged="PlotChanged" AutomationProperties.Name="最近 60 秒活动时间">
+                                        <Polygon x:Name="Shade" Fill="#19007862"/>
+                                        <Polyline x:Name="Trace" Stroke="#00745F" StrokeThickness="2.25" StrokeLineJoin="Round"/>
+                                        <Ellipse x:Name="Dot" Width="7" Height="7" Fill="#00745F" Visibility="Hidden"/>
+                                    </Canvas>
+                                </Grid>
+                                <TextBlock Grid.Column="1" Text="100%" VerticalAlignment="Top" HorizontalAlignment="Right" Style="{StaticResource Caption}"/>
+                                <TextBlock Grid.Column="1" Text="50%" VerticalAlignment="Center" HorizontalAlignment="Right" Style="{StaticResource Caption}"/>
+                                <TextBlock Grid.Column="1" Text="0%" VerticalAlignment="Bottom" HorizontalAlignment="Right" Style="{StaticResource Caption}"/>
+                            </Grid>
+                            <UniformGrid Columns="3" Margin="0,12,0,0">
+                                <StackPanel><TextBlock Text="读取  MiB/s" Style="{StaticResource Caption}"/><TextBlock Style="{StaticResource Num}" x:Name="ReadRate" Text="—"/></StackPanel>
+                                <StackPanel><TextBlock Text="写入  MiB/s" Style="{StaticResource Caption}"/><TextBlock Style="{StaticResource Num}" x:Name="WriteRate" Text="—"/></StackPanel>
+                                <StackPanel><TextBlock Text="当前队列长度" Style="{StaticResource Caption}"/><TextBlock Style="{StaticResource Num}" x:Name="Queue" Text="—"/></StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Panel}">
+                        <Grid>
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock Text="固态盘缓存" Style="{StaticResource Title}"/>
+                                    <TextBlock x:Name="CacheFree" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <ComboBox x:Name="CacheDisk" AutomationProperties.Name="选择固态盘" SelectionChanged="CacheChanged" Margin="0,12,0,16"/>
+                                <DockPanel>
+                                    <TextBlock Text="缓存容量上限" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="Footprint" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <ComboBox x:Name="Sizes" AutomationProperties.Name="缓存容量上限" SelectionChanged="SizeChangedHandler" Margin="0,9,0,0"/>
+                                <TextBlock x:Name="Hint" Margin="0,12,0,0" TextWrapping="Wrap" LineHeight="20" Style="{StaticResource Caption}"/>
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Bottom">
+                                <ProgressBar x:Name="Progress" Minimum="0" Maximum="7" Height="3" Visibility="Hidden" Foreground="{StaticResource Accent}" Margin="0,0,0,9"/>
+                                <Button Content="开始缓存测试" x:Name="Start" IsEnabled="False" Click="Start_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+                <Border Style="{StaticResource Panel}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,14">
+                            <TextBlock Text="读取延迟对比" Style="{StaticResource Title}"/>
+                            <TextBlock x:Name="ResultState" Style="{StaticResource Caption}" VerticalAlignment="Center" HorizontalAlignment="Right" Text="尚未测试"/>
+                        </DockPanel>
+                        <Grid x:Name="Results">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition Height="35"/><RowDefinition Height="35"/><RowDefinition Height="35"/></Grid.RowDefinitions>
+                            <Border Grid.ColumnSpan="6" Background="#F0F5F3" CornerRadius="4"/>
+                            <Border Grid.Row="1" Grid.ColumnSpan="6" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1"/>
+                            <Border Grid.Row="2" Grid.ColumnSpan="6" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1"/>
+                        </Grid>
+                        <TextBlock x:Name="Note" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,12,0,0" LineHeight="19"/>
+                    </StackPanel>
+                </Border>
+                <DockPanel Margin="3,14,3,0">
+                    <TextBlock Text="本工具只监测磁盘和测试样本。下载与程序仍按原路径读写，未接管系统 I/O。" Style="{StaticResource Caption}"/>
+                    <TextBlock Text="实验版  0.2" Style="{StaticResource Caption}" HorizontalAlignment="Right"/>
+                </DockPanel>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Window>
